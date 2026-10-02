@@ -45,3 +45,8 @@ https://github.com/PLACEHOLDER_USER/signals-generator-app
 | `OnlineFilter` | Потоковое скользящее среднее с буфером (только прошлое) | `ArgumentOutOfRangeException` в конструкторе; `ArgumentNullException` в `Filter` |
 | `SingleChannelRangeAnalyzer` | Поиск участков выхода за диапазон амплитуд | `ArgumentOutOfRangeException` в конструкторе; `ArgumentNullException` в `Analyze` |
 | `OutOfRangeEventArgs` | Индексы начала и конца найденного участка | — |
+
+## Документация
+
+В свойствах проекта включена генерация XML-документации (`DocumentationFile`).
+Все публичные типы и члены снабжены XML-комментариями.
