@@ -1,32 +1,33 @@
 using System;
+using System.Globalization;
 using System.IO;
 
 namespace SignalProcessing.Core
 {
     /// <summary>
-    /// Запись одноканального сигнала в текстовый CSV-файл.
-    /// Формат: первая строка — частота (Гц), далее по одному отсчёту на строку.
+    /// Запись одноканального сигнала в текстовый файл.
+    /// Формат: первая строка — частота (Гц), далее по одному отсчёту на строку (InvariantCulture).
     /// </summary>
     public static class SingleChannelSignalWriter
     {
         /// <summary>
-        /// Сохраняет сигнал в файл по указанному пути.
+        /// Сохраняет сигнал в файл.
         /// </summary>
-        /// <param name="obj">Сигнал для записи.</param>
-        /// <param name="filepath">Полный путь к файлу на диске.</param>
+        /// <param name="signal">Сигнал для записи.</param>
+        /// <param name="filePath">Путь к файлу.</param>
         /// <exception cref="ArgumentNullException">Если аргумент равен null.</exception>
-        public static void SignalWriter(SingleChannelSignal obj, string filepath)
+        public static void Write(SingleChannelSignal signal, string filePath)
         {
-            if (obj == null)
-                throw new ArgumentNullException(nameof(obj));
-            if (filepath == null)
-                throw new ArgumentNullException(nameof(filepath));
+            if (signal == null)
+                throw new ArgumentNullException(nameof(signal));
+            if (filePath == null)
+                throw new ArgumentNullException(nameof(filePath));
 
-            using (StreamWriter writer = new StreamWriter(filepath))
+            using (StreamWriter writer = new StreamWriter(filePath))
             {
-                writer.WriteLine(obj.Freq);
-                foreach (float el in obj.Value)
-                    writer.WriteLine(el);
+                writer.WriteLine(signal.Frequency.ToString("R", CultureInfo.InvariantCulture));
+                foreach (float value in signal.Data)
+                    writer.WriteLine(value.ToString("R", CultureInfo.InvariantCulture));
             }
         }
     }
