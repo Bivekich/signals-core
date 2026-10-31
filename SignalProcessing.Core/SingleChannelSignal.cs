@@ -3,49 +3,49 @@ using System;
 namespace SignalProcessing.Core
 {
     /// <summary>
-    /// Одноканальный сигнал: частота дискретизации и массив отсчётов амплитуды.
+    /// Одноканальный сигнал: массив отсчётов и частота квантования.
     /// </summary>
     public class SingleChannelSignal
     {
         /// <summary>
-        /// Создаёт сигнал с заданной частотой дискретизации и массивом значений.
+        /// Создаёт сигнал.
         /// </summary>
-        /// <param name="freq">Частота дискретизации, Гц (отсчётов в секунду). Должна быть положительной.</param>
-        /// <param name="value">Массив амплитуд сигнала (безразмерные отсчёты).</param>
-        /// <exception cref="ArgumentOutOfRangeException">Если <paramref name="freq"/> не положительна.</exception>
-        /// <exception cref="ArgumentNullException">Если <paramref name="value"/> равен null.</exception>
-        public SingleChannelSignal(float freq, float[] value)
+        /// <param name="data">Массив амплитуд (отсчёты). Пустой массив допустим.</param>
+        /// <param name="frequency">Частота квантования, Гц. Должна быть положительной.</param>
+        /// <exception cref="ArgumentNullException">Если <paramref name="data"/> равен null.</exception>
+        /// <exception cref="ArgumentOutOfRangeException">Если <paramref name="frequency"/> не положительна.</exception>
+        public SingleChannelSignal(float[] data, float frequency)
         {
-            if (freq <= 0)
-                throw new ArgumentOutOfRangeException(nameof(freq),
-                    "Частота дискретизации должна быть положительной.");
-            if (value == null)
-                throw new ArgumentNullException(nameof(value));
+            if (data == null)
+                throw new ArgumentNullException(nameof(data));
+            if (frequency <= 0)
+                throw new ArgumentOutOfRangeException(nameof(frequency),
+                    "Частота квантования должна быть положительной.");
 
-            Freq = freq;
-            Value = value;
+            Data = data;
+            Frequency = frequency;
         }
 
         /// <summary>
-        /// Частота дискретизации сигнала, Гц.
+        /// Значения сигнала (отсчёты амплитуды).
         /// </summary>
-        public float Freq { get; }
+        public float[] Data { get; }
 
         /// <summary>
-        /// Массив амплитуд сигнала (отсчёты).
+        /// Частота квантования, Гц.
         /// </summary>
-        public float[] Value { get; }
+        public float Frequency { get; }
 
         /// <summary>
-        /// Массив времён для каждого отсчёта, с. Вычисляется как индекс / <see cref="Freq"/>.
+        /// Массив времён для каждого отсчёта, с. Вычисляется как индекс / <see cref="Frequency"/>.
         /// </summary>
         public float[] TimeTick
         {
             get
             {
-                float[] timeTick = new float[Value.Length];
-                for (int i = 0; i < Value.Length; i++)
-                    timeTick[i] = i / Freq;
+                float[] timeTick = new float[Data.Length];
+                for (int i = 0; i < Data.Length; i++)
+                    timeTick[i] = i / Frequency;
                 return timeTick;
             }
         }
