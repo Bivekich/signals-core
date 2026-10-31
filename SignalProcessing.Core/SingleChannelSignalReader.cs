@@ -6,46 +6,45 @@ using System.IO;
 namespace SignalProcessing.Core
 {
     /// <summary>
-    /// Чтение одноканального сигнала из текстового CSV-файла.
-    /// Формат: первая строка — частота (Гц), далее по одному отсчёту на строку.
+    /// Чтение одноканального сигнала из текстового файла.
     /// </summary>
     public static class SingleChannelSignalReader
     {
         /// <summary>
         /// Загружает сигнал из файла.
         /// </summary>
-        /// <param name="filePath">Полный путь к CSV-файлу.</param>
+        /// <param name="filePath">Путь к файлу.</param>
         /// <returns>Прочитанный сигнал.</returns>
         /// <exception cref="ArgumentNullException">Если путь равен null.</exception>
-        /// <exception cref="ArgumentException">Если файл пуст или данные некорректны.</exception>
-        /// <exception cref="FormatException">Если строка не является числом.</exception>
-        /// <exception cref="FileNotFoundException">Если файл не найден.</exception>
-        public static SingleChannelSignal SignalReader(string filePath)
+        /// <exception cref="InvalidDataException">Если файл пуст, строка не число или частота не положительна.</exception>
+        public static SingleChannelSignal Read(string filePath)
         {
             if (filePath == null)
                 throw new ArgumentNullException(nameof(filePath));
 
-            using (StreamReader reader = new StreamReader(filePath))
+            string[] lines = File.ReadAllLines(filePath);
+            if (lines.Length == 0)
+                throw new InvalidDataException("Файл пуст (строка 1).");
+
+            if (!float.TryParse(lines[0].Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out float frequency)
+                || frequency <= 0)
             {
-                string freqLine = reader.ReadLine();
-                if (freqLine == null)
-                    throw new ArgumentException("Файл сигнала пуст.", nameof(filePath));
-
-                float freq = float.Parse(freqLine, CultureInfo.InvariantCulture);
-                List<float> signal = new List<float>();
-
-                while (true)
-                {
-                    string line = reader.ReadLine();
-                    if (line == null)
-                        break;
-                    if (string.IsNullOrWhiteSpace(line))
-                        continue;
-                    signal.Add(float.Parse(line, CultureInfo.InvariantCulture));
-                }
-
-                return new SingleChannelSignal(freq, signal.ToArray());
+                throw new InvalidDataException(
+                    $"Некорректная частота квантования в строке 1: «{lines[0]}».");
             }
+
+            List<float> data = new List<float>();
+            for (int i = 1; i < lines.Length; i++)
+            {
+                string line = lines[i].Trim();
+                if (line.Length == 0)
+                    continue;
+                if (!float.TryParse(line, NumberStyles.Float, CultureInfo.InvariantCulture, out float value))
+                    throw new InvalidDataException($"Строка {i + 1} не является числом: «{lines[i]}».");
+                data.Add(value);
+            }
+
+            return new SingleChannelSignal(data.ToArray(), frequency);
         }
     }
 }
