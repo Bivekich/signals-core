@@ -1,58 +1,81 @@
 using System;
-using System.Collections.Generic;
 
 namespace SignalProcessing.Core
 {
     /// <summary>
-    /// Онлайн-фильтр скользящего среднего: использует только прошлые отсчёты.
-    /// Состояние (буфер) сохраняется между вызовами <see cref="Filter"/>.
+    /// Онлайн-фильтр скользящего среднего на циклическом буфере со скользящей суммой.
+    /// Отсчёты с отрицательными индексами равны первому отсчёту сигнала.
     /// </summary>
     public class OnlineFilter
     {
         private readonly int _windowSize;
-        private readonly Queue<float> _buffer;
+        private CircularBuffer<float> _buffer;
+        private double _sum;
+        private bool _started;
 
         /// <summary>
-        /// Создаёт онлайн-фильтр с заданным размером окна.
+        /// Создаёт онлайн-фильтр.
         /// </summary>
-        /// <param name="windowSize">Размер окна усреднения в отсчётах. Должен быть положительным.</param>
+        /// <param name="windowSize">Размер окна в отсчётах (положительное число).</param>
         /// <exception cref="ArgumentOutOfRangeException">Если размер окна не положителен.</exception>
         public OnlineFilter(int windowSize)
         {
-            if (windowSize < 1)
+            if (windowSize <= 0)
                 throw new ArgumentOutOfRangeException(nameof(windowSize),
                     "Размер окна должен быть положительным.");
 
             _windowSize = windowSize;
-            _buffer = new Queue<float>();
+            _buffer = new CircularBuffer<float>(windowSize);
+            _sum = 0;
+            _started = false;
         }
 
         /// <summary>
-        /// Сглаживает очередной кусок данных с учётом накопленного буфера.
+        /// Сглаживает очередной кусок данных с учётом накопленного состояния.
         /// </summary>
-        /// <param name="data">Кусок входных отсчётов амплитуды.</param>
-        /// <returns>Сглаженный кусок той же длины.</returns>
+        /// <param name="data">Кусок отсчётов.</param>
+        /// <returns>Новый массив той же длины.</returns>
         /// <exception cref="ArgumentNullException">Если <paramref name="data"/> равен null.</exception>
         public float[] Filter(float[] data)
         {
             if (data == null)
                 throw new ArgumentNullException(nameof(data));
+            if (data.Length == 0)
+                return new float[0];
 
             float[] result = new float[data.Length];
             for (int i = 0; i < data.Length; i++)
+                result[i] = ProcessSample(data[i]);
+            return result;
+        }
+
+        /// <summary>
+        /// Сбрасывает состояние: следующий вызов <see cref="Filter"/> начинает новый сигнал.
+        /// </summary>
+        public void Reset()
+        {
+            _buffer.Clear();
+            _sum = 0;
+            _started = false;
+        }
+
+        private float ProcessSample(float x)
+        {
+            if (!_started)
             {
-                _buffer.Enqueue(data[i]);
-                if (_buffer.Count > _windowSize)
-                    _buffer.Dequeue();
-
-                float sum = 0;
-                foreach (float v in _buffer)
-                    sum += v;
-
-                result[i] = sum / _windowSize;
+                _started = true;
+                for (int k = 0; k < _windowSize - 1; k++)
+                    _buffer.Add(x);
+                _sum = (_windowSize - 1) * (double)x;
             }
 
-            return result;
+            if (_buffer.IsFull)
+                _sum -= _buffer[0];
+
+            _buffer.Add(x);
+            _sum += x;
+
+            return (float)(_sum / _windowSize);
         }
     }
 }
