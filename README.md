@@ -46,6 +46,19 @@ https://github.com/Bivekich/signals-generator-app
 | `Resampler` | Ресамплинг линейной интерполяцией | `ArgumentNullException`, `ArgumentOutOfRangeException` |
 | `SingleChannelRangeAnalyzer` | Поиск выходов за диапазон амплитуд | `ArgumentOutOfRangeException`, `ArgumentNullException` |
 | `OutOfRangeEventArgs` | Индексы участка зашкала | — |
+| `CrossingDirection` | Направление пересечения порога (`Up` / `Down`) | — |
+| `SignalMarker` | Маркер: индекс отсчёта и направление | `ArgumentOutOfRangeException` |
+| `SignalAnalysisResult` | Сигнал + коллекция маркеров | `ArgumentNullException`, `ArgumentOutOfRangeException` |
+| `MarkerDetectedEventArgs` | Данные события: время (с) и значение отсчёта | `ArgumentNullException`, `ArgumentOutOfRangeException` |
+| `ThresholdAnalyzer` | Поиск пересечений порога (событие `MarkerDetected`) | `ArgumentNullException`, `ArgumentOutOfRangeException`, `ArgumentException` |
+
+## Анализ пересечений порога
+
+`ThresholdAnalyzer.Analyze(signal, threshold)` просматривает соседние отсчёты и
+регистрирует пересечения вверх (`data[i-1] < threshold && data[i] >= threshold`)
+и вниз (`data[i-1] >= threshold && data[i] < threshold`). На каждое пересечение
+сразу вызывается событие `MarkerDetected`; по окончании возвращается
+`SignalAnalysisResult`. Подписчики не обязательны: анализ работает и без них.
 
 ## Запуск тестов
 
