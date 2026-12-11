@@ -18,7 +18,7 @@
 ## Связанные репозитории
 
 Библиотека используется приложением из репозитория
-https://github.com/PLACEHOLDER_USER/signals-generator-app
+https://github.com/Bivekich/signals-generator-app
 
 Оба репозитория клонируются в один родительский каталог:
 
